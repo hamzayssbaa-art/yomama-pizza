@@ -1,0 +1,11 @@
+{
+  "name": "yomama-pizza",
+  "private": true,
+  "description": "Yo Mama Pizza game plus white-label SaaS for pizza shops",
+  "scripts": {
+    "postinstall": "npm install --prefix saas",
+    "start": "npm start --prefix saas",
+    "test": "npm test --prefix saas",
+    "seed": "npm run seed --prefix saas"
+  }
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Platform admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&family=Lalezar&family=Cairo:wght@600;800&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="app"><h1>Platform</h1><a href="/admin"><button type="button">Admin</button></a></header>
+<main class="wrap" id="main"></main>
+<script>
+const $ = (id) => document.getElementById(id);
+async function api(path, opt = {}) {
+  const res = await fetch(path, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...opt });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Failed');
+  return data;
+}
+function login(err='') {
+  $('main').innerHTML = `<h2>Platform admin</h2>${err?`<p class="err">${err}</p>`:''}
+    <form id="f"><label>Email</label><input id="email" dir="ltr" value="admin@platform.demo">
+    <label>Password</label><input id="password" type="password" dir="ltr" value="admin123">
+    <p><button class="big">Sign in</button></p></form>`;
+  $('f').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api('/api/auth/login', { method:'POST', body: JSON.stringify({ email:$('email').value, password:$('password').value })}); await home(); }
+    catch (ex) { login(ex.message); }
+  };
+}
+async function home() {
+  const { tenants } = await api('/api/platform/tenants');
+  $('main').innerHTML = `<h2>Shops</h2>${tenants.map(t=>`<div class="card"><b>${t.nameEn}</b> · ${t.slug} · ${t.plan}<div class="muted">${t.ordersThisMonth} orders this month</div><a href="/s/${t.slug}">Open storefront</a></div>`).join('')}
+    <h3>Add a shop</h3>
+    <form id="add">
+      <label>Slug</label><input id="slug" dir="ltr" placeholder="new-shop">
+      <label>English name</label><input id="nameEn">
+      <label>Arabic name</label><input id="nameAr" dir="rtl">
+      <label>Owner email</label><input id="ownerEmail" dir="ltr">
+      <label>Owner password</label><input id="ownerPassword" type="password" dir="ltr">
+      <p><button class="big">Create shop</button></p>
+    </form>`;
+  $('add').onsubmit = async (e) => {
+    e.preventDefault();
+    await api('/api/platform/tenants', { method:'POST', body: JSON.stringify({
+      slug:$('slug').value, nameEn:$('nameEn').value, nameAr:$('nameAr').value,
+      ownerEmail:$('ownerEmail').value, ownerPassword:$('ownerPassword').value
+    })});
+    home();
+  };
+}
+api('/api/auth/me').then(d => d.user.role==='superadmin' ? home() : login('Platform admin only')).catch(()=>login());
+</script>
+</body>
+</html>

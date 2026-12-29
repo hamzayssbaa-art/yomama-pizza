@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yo Mama Pizza SaaS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&family=Lalezar&family=Cairo:wght@600;800&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="app">
+  <h1 id="title">Yo Mama Pizza</h1>
+  <button id="lng" type="button">عربي</button>
+</header>
+<main class="wrap">
+  <h2 id="h">A pizza shop in seven steps</h2>
+  <p id="lead">White-label ordering for restaurants. Each shop gets its own brand, menu, kitchen queue and leaderboard, built on the same slap-stretch-sauce game.</p>
+  <div class="shops" id="shops"></div>
+  <div class="card">
+    <h3 id="staffH">Staff</h3>
+    <p class="muted" id="staffP">Owners and staff sign in to the kitchen dashboard. The platform admin can add a new shop.</p>
+    <div class="row">
+      <a href="/admin"><button type="button" id="adminBtn">Open admin</button></a>
+      <a href="/platform"><button type="button" id="platBtn">Platform</button></a>
+    </div>
+  </div>
+  <p class="muted" id="note">Demo payments are mock. No real pizza is charged. The original free game still lives at the repository root for GitHub Pages.</p>
+</main>
+<script>
+const T={
+  en:{title:'Yo Mama Pizza',h:'A pizza shop in seven steps',lead:'White-label ordering for restaurants. Each shop gets its own brand, menu, kitchen queue and leaderboard, built on the same slap-stretch-sauce game.',staffH:'Staff',staffP:'Owners and staff sign in to the kitchen dashboard. The platform admin can add a new shop.',adminBtn:'Open admin',platBtn:'Platform',note:'Demo payments are mock. No real pizza is charged. The original free game still lives at the repository root for GitHub Pages.',open:'Open shop',lang:'عربي',dir:'ltr'},
+  ar:{title:'بيتزا يو ماما',h:'محل بيتزا في سبع خطوات',lead:'طلب بعلامة بيضاء للمطاعم. كل محل يحصل على علامته وقائمته وطابور مطبخه ولوحة متصدريه، على لعبة الضرب والمدّ والدهن نفسها.',staffH:'الطاقم',staffP:'يدخل المالك والطاقم إلى لوحة المطبخ. ويمكن لمشرف المنصة إضافة محل جديد.',adminBtn:'افتح الإدارة',platBtn:'المنصة',note:'الدفع في التجربة وهمي. لا يُخصم مال حقيقي. لعبة GitHub Pages الأصلية ما زالت في جذر المستودع.',open:'افتح المحل',lang:'English',dir:'rtl'}
+};
+let lang= /^ar\b/i.test(navigator.language||'')?'ar':'en';
+const $=id=>document.getElementById(id);
+function paint(){
+  const t=T[lang];
+  document.documentElement.lang=lang; document.documentElement.dir=t.dir;
+  $('title').textContent=t.title; $('h').textContent=t.h; $('lead').textContent=t.lead;
+  $('staffH').textContent=t.staffH; $('staffP').textContent=t.staffP;
+  $('adminBtn').textContent=t.adminBtn; $('platBtn').textContent=t.platBtn;
+  $('note').textContent=t.note; $('lng').textContent=t.lang;
+}
+$('lng').onclick=()=>{lang=lang==='ar'?'en':'ar'; paint(); load();};
+async function load(){
+  const r=await fetch('/api/shops'); const {shops}=await r.json();
+  $('shops').innerHTML=shops.map(s=>{
+    const name=lang==='ar'?s.nameAr:s.nameEn;
+    return `<a class="shop" href="/s/${s.slug}" style="border-color:${s.colors.main}"><b style="font:400 26px var(--k);color:${s.colors.main}">${name}</b><div class="muted">${s.slug} · ${s.currency} · ${s.plan}</div><div>${T[lang].open}</div></a>`;
+  }).join('');
+}
+paint(); load();
+</script>
+</body>
+</html>
